@@ -1,0 +1,563 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Online Appointment System</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+header {
+  background: #2563eb;
+  color: white;
+  padding: 18px;
+  text-align: center;
+}
+
+header h2 {
+  margin: 0;
+}
+
+.container {
+  width: 92%;
+  max-width: 900px;
+  margin: 25px auto;
+}
+
+.card {
+  background: white;
+  padding: 22px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #00000010;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+}
+
+button {
+  border: none;
+  padding: 11px 16px;
+  border-radius: 7px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+  margin: 4px 2px;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+.secondary {
+  background: #64748b;
+}
+
+.danger {
+  background: #dc2626;
+}
+
+.success {
+  background: #16a34a;
+}
+
+.hidden {
+  display: none;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.appointment {
+  border: 1px solid #e2e8f0;
+  padding: 15px;
+  margin: 12px 0;
+  border-radius: 9px;
+}
+
+.status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status.Approved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status.Rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.status.Cancelled {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.stat {
+  background: #eff6ff;
+  padding: 15px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.stat h2 {
+  color: #2563eb;
+  margin: 5px 0;
+}
+
+small {
+  color: #64748b;
+}
+
+@media(max-width:600px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>Student Online Appointment System</h2>
+  <p>School Appointment Portal</p>
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div id="loginPage" class="card">
+  <h2>Login</h2>
+
+  <select id="loginRole">
+    <option value="student">Student Login</option>
+    <option value="admin">Admin Login</option>
+  </select>
+
+  <input id="loginUsername" placeholder="Username">
+  <input id="loginPassword" type="password" placeholder="Password">
+
+  <button onclick="login()">Login</button>
+  <button class="secondary" onclick="showRegister()">Register Student</button>
+
+  <p><small>Admin demo: username admin / password admin123</small></p>
+</div>
+
+<!-- REGISTER -->
+<div id="registerPage" class="card hidden">
+  <h2>Student Registration</h2>
+
+  <input id="regName" placeholder="Full Name">
+  <input id="regStudentId" placeholder="Student ID">
+  <input id="regCourse" placeholder="Course / Year">
+  <input id="regUsername" placeholder="Create Username">
+  <input id="regPassword" type="password" placeholder="Create Password">
+
+  <button onclick="registerStudent()">Register</button>
+  <button class="secondary" onclick="showLogin()">Back to Login</button>
+</div>
+
+<!-- STUDENT DASHBOARD -->
+<div id="studentPage" class="hidden">
+
+  <div class="card">
+    <h2 id="studentWelcome">Student Dashboard</h2>
+    <button class="danger" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="card">
+    <h3>Book an Appointment</h3>
+
+    <select id="appointmentType">
+      <option value="">Select Appointment</option>
+      <option>Registrar</option>
+      <option>Guidance Office</option>
+      <option>School Clinic</option>
+      <option>Cashier</option>
+      <option>Admission Office</option>
+      <option>Faculty / Instructor</option>
+      <option>Other</option>
+    </select>
+
+    <input id="appointmentDate" type="date">
+    <input id="appointmentTime" type="time">
+    <textarea id="appointmentReason" placeholder="Reason for appointment"></textarea>
+
+    <button onclick="bookAppointment()">Submit Appointment</button>
+  </div>
+
+  <div class="card">
+    <h3>My Appointments</h3>
+    <div id="myAppointments"></div>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="adminPage" class="hidden">
+
+  <div class="card">
+    <h2>Admin Dashboard</h2>
+    <button class="danger" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="card stats">
+    <div class="stat">
+      <small>Total Appointments</small>
+      <h2 id="totalCount">0</h2>
+    </div>
+    <div class="stat">
+      <small>Pending</small>
+      <h2 id="pendingCount">0</h2>
+    </div>
+    <div class="stat">
+      <small>Approved</small>
+      <h2 id="approvedCount">0</h2>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Manage Appointments</h3>
+
+    <select id="adminFilter" onchange="renderAdmin()">
+      <option value="All">All Appointments</option>
+      <option value="Pending">Pending</option>
+      <option value="Approved">Approved</option>
+      <option value="Rejected">Rejected</option>
+      <option value="Cancelled">Cancelled</option>
+    </select>
+
+    <div id="allAppointments"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const USERS_KEY = "soa_users";
+const APPOINTMENTS_KEY = "soa_appointments";
+
+let users = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+let appointments = JSON.parse(localStorage.getItem(APPOINTMENTS_KEY) || "[]");
+let currentUser = null;
+
+// Create demo admin account
+if (!users.some(u => u.username === "admin")) {
+  users.push({
+    name: "Administrator",
+    studentId: "ADMIN",
+    course: "School Admin",
+    username: "admin",
+    password: "admin123",
+    role: "admin"
+  });
+  saveUsers();
+}
+
+function saveUsers() {
+  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+}
+
+function saveAppointments() {
+  localStorage.setItem(APPOINTMENTS_KEY, JSON.stringify(appointments));
+}
+
+function showLogin() {
+  hideAll();
+  document.getElementById("loginPage").classList.remove("hidden");
+}
+
+function showRegister() {
+  hideAll();
+  document.getElementById("registerPage").classList.remove("hidden");
+}
+
+function hideAll() {
+  document.getElementById("loginPage").classList.add("hidden");
+  document.getElementById("registerPage").classList.add("hidden");
+  document.getElementById("studentPage").classList.add("hidden");
+  document.getElementById("adminPage").classList.add("hidden");
+}
+
+function registerStudent() {
+  const name = document.getElementById("regName").value.trim();
+  const studentId = document.getElementById("regStudentId").value.trim();
+  const course = document.getElementById("regCourse").value.trim();
+  const username = document.getElementById("regUsername").value.trim();
+  const password = document.getElementById("regPassword").value;
+
+  if (!name || !studentId || !course || !username || !password) {
+    alert("Please complete all fields.");
+    return;
+  }
+
+  if (users.some(u => u.username === username)) {
+    alert("Username already exists.");
+    return;
+  }
+
+  if (users.some(u => u.studentId === studentId)) {
+    alert("Student ID already registered.");
+    return;
+  }
+
+  users.push({
+    name,
+    studentId,
+    course,
+    username,
+    password,
+    role: "student"
+  });
+
+  saveUsers();
+
+  alert("Registration successful! You can now login.");
+  showLogin();
+}
+
+function login() {
+  const username = document.getElementById("loginUsername").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const role = document.getElementById("loginRole").value;
+
+  const user = users.find(u =>
+    u.username === username &&
+    u.password === password &&
+    u.role === role
+  );
+
+  if (!user) {
+    alert("Incorrect username, password, or account type.");
+    return;
+  }
+
+  currentUser = user;
+  hideAll();
+
+  if (user.role === "admin") {
+    document.getElementById("adminPage").classList.remove("hidden");
+    renderAdmin();
+  } else {
+    document.getElementById("studentPage").classList.remove("hidden");
+    document.getElementById("studentWelcome").textContent =
+      "Welcome, " + user.name + "!";
+    renderStudent();
+  }
+}
+
+function logout() {
+  currentUser = null;
+  showLogin();
+  document.getElementById("loginUsername").value = "";
+  document.getElementById("loginPassword").value = "";
+}
+
+function bookAppointment() {
+  const type = document.getElementById("appointmentType").value;
+  const date = document.getElementById("appointmentDate").value;
+  const time = document.getElementById("appointmentTime").value;
+  const reason = document.getElementById("appointmentReason").value.trim();
+
+  if (!type || !date || !time || !reason) {
+    alert("Please complete all appointment fields.");
+    return;
+  }
+
+  const selectedDateTime = new Date(date + "T" + time);
+  if (selectedDateTime <= new Date()) {
+    alert("Please choose a future date and time.");
+    return;
+  }
+
+  // Prevent duplicate appointments in the same office, date and time
+  const conflict = appointments.some(a =>
+    a.type === type &&
+    a.date === date &&
+    a.time === time &&
+    a.status !== "Rejected" &&
+    a.status !== "Cancelled"
+  );
+
+  if (conflict) {
+    alert("That schedule is already booked. Please choose another time.");
+    return;
+  }
+
+  appointments.push({
+    id: Date.now(),
+    studentName: currentUser.name,
+    studentId: currentUser.studentId,
+    course: currentUser.course,
+    username: currentUser.username,
+    type,
+    date,
+    time,
+    reason,
+    status: "Pending"
+  });
+
+  saveAppointments();
+
+  document.getElementById("appointmentType").value = "";
+  document.getElementById("appointmentDate").value = "";
+  document.getElementById("appointmentTime").value = "";
+  document.getElementById("appointmentReason").value = "";
+
+  alert("Appointment submitted successfully!");
+  renderStudent();
+}
+
+function renderStudent() {
+  const myAppointments = appointments.filter(a =>
+    a.username === currentUser.username
+  );
+
+  const box = document.getElementById("myAppointments");
+
+  if (!myAppointments.length) {
+    box.innerHTML = "<p>No appointments yet.</p>";
+    return;
+  }
+
+  box.innerHTML = myAppointments.map(a => `
+    <div class="appointment">
+      <b>${escapeHTML(a.type)}</b><br>
+      Date: ${escapeHTML(a.date)}<br>
+      Time: ${escapeHTML(a.time)}<br>
+      Reason: ${escapeHTML(a.reason)}<br>
+      Status: <span class="status ${a.status}">
+        ${escapeHTML(a.status)}
+      </span><br>
+
+      ${a.status === "Pending" ? `
+        <button class="danger" onclick="cancelAppointment(${a.id})">
+          Cancel Appointment
+        </button>
+      ` : ""}
+    </div>
+  `).join("");
+}
+
+function cancelAppointment(id) {
+  const a = appointments.find(a => a.id === id);
+
+  if (!a || a.username !== currentUser.username || a.status !== "Pending") {
+    return;
+  }
+
+  if (!confirm("Cancel this appointment?")) return;
+
+  a.status = "Cancelled";
+  saveAppointments();
+  renderStudent();
+}
+
+function renderAdmin() {
+  const filter = document.getElementById("adminFilter").value;
+
+  const filtered = appointments.filter(a =>
+    filter === "All" || a.status === filter
+  );
+
+  document.getElementById("totalCount").textContent = appointments.length;
+  document.getElementById("pendingCount").textContent =
+    appointments.filter(a => a.status === "Pending").length;
+  document.getElementById("approvedCount").textContent =
+    appointments.filter(a => a.status === "Approved").length;
+
+  const box = document.getElementById("allAppointments");
+
+  if (!filtered.length) {
+    box.innerHTML = "<p>No appointments found.</p>";
+    return;
+  }
+
+  box.innerHTML = filtered.map(a => `
+    <div class="appointment">
+      <b>${escapeHTML(a.studentName)}</b><br>
+      Student ID: ${escapeHTML(a.studentId)}<br>
+      Course: ${escapeHTML(a.course)}<br>
+      Office: ${escapeHTML(a.type)}<br>
+      Date: ${escapeHTML(a.date)}<br>
+      Time: ${escapeHTML(a.time)}<br>
+      Reason: ${escapeHTML(a.reason)}<br>
+
+      Status: <span class="status ${a.status}">
+        ${escapeHTML(a.status)}
+      </span><br>
+
+      ${a.status === "Pending" ? `
+        <button class="success" onclick="updateStatus(${a.id}, 'Approved')">
+          Approve
+        </button>
+        <button class="danger" onclick="updateStatus(${a.id}, 'Rejected')">
+          Reject
+        </button>
+      ` : ""}
+    </div>
+  `).join("");
+}
+
+function updateStatus(id, status) {
+  const a = appointments.find(a => a.id === id);
+  if (!a) return;
+
+  a.status = status;
+  saveAppointments();
+  renderAdmin();
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[char]));
+}
+
+// Set minimum booking date to today
+const dateInput = document.getElementById("appointmentDate");
+const today = new Date();
+const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
+  .toISOString().split("T")[0];
+
+dateInput.min = localToday;
+</script>
+
+</body>
+</html>
